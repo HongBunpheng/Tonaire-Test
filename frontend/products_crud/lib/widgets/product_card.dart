@@ -1,48 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:products_crud/screens/edit_product_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 import '../models/product.dart';
+import '../providers/product_provider.dart';
+import '../screens/product_form_sheet.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
-  final void Function()? onDelete;
+  final VoidCallback onDelete;
 
-  const ProductCard({super.key, required this.product, this.onDelete});
+  const ProductCard({super.key, required this.product, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
-    final isOutOfStock = product.stock == 0;
     final purple = const Color(0xFFA259FF);
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: purple.withOpacity(0.1)),
         color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: purple.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6),
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Image Placeholder
-          Container(
-            width: 95,
-            height: 100,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(16),
-            ),
+          // IMAGE
+          CachedNetworkImage(
+            imageUrl: product.imageUrl,
+            width: 70,
+            height: 70,
+            fit: BoxFit.cover,
+            placeholder:
+                (_, __) => Container(
+                  color: Colors.grey.shade300,
+                  width: 70,
+                  height: 70,
+                ),
+            errorWidget:
+                (_, __, ___) => Container(
+                  color: Colors.grey.shade300,
+                  width: 70,
+                  height: 70,
+                  child: const Icon(Icons.image),
+                ),
           ),
-          const SizedBox(width: 20),
 
-          // Product Info
+          const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,86 +56,40 @@ class ProductCard extends StatelessWidget {
                 Text(
                   product.name,
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  isOutOfStock ? 'Out of stock' : 'In stock: ${product.stock}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color:
-                        isOutOfStock
-                            ? Colors.redAccent
-                            : Colors.grey.withOpacity(0.6),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Price',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: purple,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Khmer',
                   ),
                 ),
                 Text(
-                  '${product.price.toStringAsFixed(2)}\$',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: purple,
-                  ),
+                  product.categoryName,
+                  style: const TextStyle(fontSize: 12, fontFamily: 'Khmer'),
+                ),
+                Text(
+                  '\$${product.price.toStringAsFixed(2)}',
+                  style: TextStyle(color: purple, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
           ),
 
-          // Edit and Delete Icons
-          Column(
-            children: [
-              IconButton(
-                icon: Icon(Icons.edit, color: purple, size: 20),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EditProductScreen(product: product),
-                    ),
-                  );
-                },
-              ),
-              IconButton(
-                icon: Icon(Icons.delete_outline, color: purple, size: 20),
-                onPressed: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder:
-                        (_) => AlertDialog(
-                          title: const Text('Delete Product'),
-                          content: const Text(
-                            'Are you sure you want to delete this product?',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancel'),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Delete'),
-                            ),
-                          ],
-                        ),
-                  );
-                  if (confirm == true && onDelete != null) {
-                    onDelete!();
-                  }
-                },
-              ),
-            ],
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () async {
+              final result = await showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => ProductFormSheet(product: product),
+              );
+
+              if (result == true) {
+                context.read<ProductProvider>().fetchProducts();
+              }
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete, color: Colors.redAccent),
+            onPressed: onDelete,
           ),
         ],
       ),

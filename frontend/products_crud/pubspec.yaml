@@ -42,6 +42,8 @@ dependencies:
   syncfusion_flutter_pdf: ^30.1.38
   path_provider: ^2.1.5
   open_file: ^3.3.2
+  shared_preferences: ^2.5.3
+  cached_network_image: ^3.4.1
 
 dev_dependencies:
   flutter_test:
@@ -59,11 +61,15 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  uses-material-design: true
+  fonts:
+    - family: Khmer
+      fonts:
+        - asset: assets/fonts/Battambang-Regular.ttf
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
-  uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:
